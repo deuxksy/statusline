@@ -85,7 +85,7 @@ func DefaultConfig() *Config {
 		Layout: LayoutConfig{
 			Line1:      []string{"hostname", "cwd", "gitRepo", "gitBranch", "gitStatus"},
 			Main:       []string{"permission", "engineLabel", "model", "cycleMode", "sandbox", "thinking", "contextBar", "tokens", "quota", "activeSkills", "lastTool"},
-			Line1Width: 28,
+			Line1Width: 25,
 		},
 		Tray: TrayConfig{Primary: "zai"},
 	}

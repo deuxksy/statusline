@@ -435,8 +435,7 @@ func Render(st *model.UnifiedStatus, cfg *config.Config) string {
 		curWidth := ansi.StringWidth(line1)
 		if curWidth < cfg.Layout.Line1Width {
 			line1 = line1 + strings.Repeat(" ", cfg.Layout.Line1Width-curWidth)
-		} else if curWidth > cfg.Layout.Line1Width {
-			line1 = ansi.Truncate(line1, cfg.Layout.Line1Width, "…")
+
 		}
 	}
 	main := strings.Join(mainSegments, " │ ")

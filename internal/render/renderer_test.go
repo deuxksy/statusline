@@ -68,26 +68,19 @@ func TestRenderGitStatusFixedSpacing(t *testing.T) {
 	}
 	colDirty := ansi.StringWidth(plainDirty[:idxDirty])
 	colClean := ansi.StringWidth(plainClean[:idxClean])
-	if colDirty != colClean || colClean != 29 { // 28 chars line1 + 1 space before │
-		t.Errorf("expected │ to visually align at column 29, got dirty=%d, clean=%d", colDirty, colClean)
+	if colDirty != colClean || colClean != 26 { // 25 chars line1 + 1 space before │
+		t.Errorf("expected │ to visually align at column 26, got dirty=%d, clean=%d", colDirty, colClean)
 	}
 
-	// Long branch should be truncated to fit Line1Width and keep │ aligned
+	// Long branches expand the group and keep the complete branch visible.
 	stLong := model.NewUnifiedStatus("claude")
 	stLong.GitRepo = "repo"
 	stLong.GitBranch = "feature/a-very-long-branch-name-12345"
+	stLong.GitStatus = "*"
 	stLong.Model = "Sonnet"
 	plainLong := ansi.Strip(render.Render(stLong, cfg))
-	idxLong := strings.Index(plainLong, "│")
-	if idxLong == -1 {
-		t.Fatalf("expected separator │ in long branch output")
-	}
-	colLong := ansi.StringWidth(plainLong[:idxLong])
-	if colLong != colClean {
-		t.Errorf("expected long branch │ to visually align at column %d, got %d", colClean, colLong)
-	}
-	if !strings.Contains(plainLong, "…") {
-		t.Errorf("expected long branch to be truncated with …, got: %q", plainLong)
+	if !strings.Contains(plainLong, stLong.GitBranch+" * │") {
+		t.Errorf("expected full branch and git status, got: %q", plainLong)
 	}
 
 	// 3. Unconstrained mode (Line1Width = 0)

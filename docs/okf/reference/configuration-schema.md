@@ -41,7 +41,7 @@ The configuration file is loaded from `~/.config/statusline/config.json`.
 
 - `line1`: List of elements to render (merged onto single line in statusbar mode).
 - `main`: List of main status bar elements.
-- `line1Width`: Fixed width of the `line1` group in characters (default `28`). `0` disables padding and truncation.
+- `line1Width`: Minimum width of the `line1` group in terminal columns (default `25`). Longer content expands the group; `0` disables padding.
 
 Item names: `hostname`, `cwd`, `gitRepo`, `gitBranch`, `gitStatus`, `permission`, `engineLabel`, `model`, `cycleMode`, `sandbox`, `thinking`, `contextBar`, `tokens`, `quota`, `activeSkills`, `lastTool`. The engine badge is always rendered first, wherever `engineLabel` appears. For the Codex engine, `permission` is rendered right after `cycleMode` (or `model`).
 
