@@ -64,6 +64,9 @@ func TryMarkZaiRefreshAt(refreshPath string, maxAge time.Duration) bool {
 		}
 		_ = os.Remove(refreshPath)
 	}
+	if err := os.MkdirAll(filepath.Dir(refreshPath), 0o755); err != nil {
+		return false
+	}
 	f, err := os.OpenFile(refreshPath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
 	if err != nil {
 		return false

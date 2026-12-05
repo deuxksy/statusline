@@ -83,6 +83,13 @@ func TestZaiRefreshMarkerStaleSteal(t *testing.T) {
 	}
 }
 
+func TestZaiRefreshMarkerCreatesMissingCacheDir(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "statusline", "zai.json.refresh")
+	if !TryMarkZaiRefreshAt(p, 60*time.Second) {
+		t.Error("cache dir이 없어도 mark는 성공해야 함 (최초 수집 트리거)")
+	}
+}
+
 func TestZaiCachePathShape(t *testing.T) {
 	p, err := ZaiCachePath()
 	if err != nil {
