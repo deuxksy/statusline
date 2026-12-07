@@ -28,9 +28,17 @@ run_windows = [
 description = "빌드 후 시스템 트레이 위젯 실행 (macOS 메뉴바 / Windows 트레이)"
 run = "go build -o statusline ./cmd/statusline && ./statusline tray"
 run_windows = [
-  "powershell -NoProfile -Command \"Get-CimInstance Win32_Process -Filter \\\"Name='statusline.exe'\\\" | Where-Object { $_.CommandLine -match '\\btray\\b' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }\"",
+  "powershell -NoProfile -Command \"Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'statusline*' -and $_.CommandLine -match 'tray\\s*$' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }\"",
   "go build -o statusline.exe ./cmd/statusline",
   "powershell -NoProfile -Command \"Start-Process -FilePath .\\statusline.exe -ArgumentList tray -WindowStyle Hidden\"",
+]
+
+[tasks.tray-install]
+description = "windowsgui 트레이 바이너리를 ~/.local/bin에 설치 후 재시작"
+run_windows = [
+  "powershell -NoProfile -Command \"Get-CimInstance Win32_Process | Where-Object { $_.Name -like 'statusline*' -and $_.CommandLine -match 'tray\\s*$' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }\"",
+  "powershell -NoProfile -Command \"go build -ldflags=-H=windowsgui -o \\\"$env:USERPROFILE\\.local\\bin\\statusline-tray.exe\\\" ./cmd/statusline\"",
+  "powershell -NoProfile -Command \"Start-Process -FilePath \\\"$env:USERPROFILE\\.local\\bin\\statusline-tray.exe\\\" -ArgumentList tray\"",
 ]
 
 [tasks.mcp-smoke]

@@ -9,6 +9,8 @@
 - Quota collect (one-shot): `./statusline collect --provider=zai`
 - Tray widget (macOS / Windows Git Bash): `mise run tray` (builds the binary first)
 - Tray widget on Windows PowerShell without sh in PATH: `go build -o statusline.exe ./cmd/statusline`, then `.\statusline.exe tray`.
+- Windows startup tray install/update (`~/.local/bin/statusline-tray.exe`, `-H=windowsgui` build): `mise run tray-install` (kills running tray first — Windows locks running exes).
+- mise task items run via cmd.exe: use `\"` quoting for powershell payloads (single quotes don't protect `|` from cmd).
 
 ## Development Principles
 

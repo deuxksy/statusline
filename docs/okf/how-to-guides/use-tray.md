@@ -24,6 +24,21 @@ macOS에서는 메뉴바 타이틀을 클릭하고, Windows에서는 트레이 �
 
 Windows 아이콘은 provider 코드와 대표 잔여율을 함께 표시합니다. `z87`은 z.ai 5시간 잔여율 87%, `c48`은 ChatGPT 최소 잔여율 48%를 뜻합니다. 데이터가 없으면 `z–` 또는 `c–`가 표시됩니다. 아이콘에 마우스를 올리면 아래 표와 같은 전체 요약을 볼 수 있습니다. 아이콘이 숨겨진 영역에 있으면 Windows 작업 표시줄 설정에서 표시할 수 있습니다.
 
+## Windows 자동 시작
+
+로그인 시 트레이를 자동 실행하려면 최초 1회 시작 폴더에 바로가기를 등록합니다.
+
+```powershell
+$startup = [Environment]::GetFolderPath("Startup")
+$ws = New-Object -ComObject WScript.Shell
+$lnk = $ws.CreateShortcut("$startup\statusline tray.lnk")
+$lnk.TargetPath = "$env:USERPROFILE\.local\bin\statusline-tray.exe"
+$lnk.Arguments = "tray"
+$lnk.Save()
+```
+
+바이너리 설치·갱신은 `mise run tray-install`이 담당합니다. 실행 중인 트레이를 종료한 뒤 `-H=windowsgui` 빌드를 `~/.local/bin/statusline-tray.exe`로 다시 쓰고 시작합니다. 트레이 전용 바이너리는 콘솔 창이 뜨지 않는 GUI subsystem을 사용하고, repo의 `statusline.exe`(console subsystem)는 `collect` 등 대화형 출력에 그대로 사용합니다.
+
 ## macOS 타이틀과 Windows 툴팁 규칙
 
 | 표시 | 의미 |
