@@ -236,7 +236,7 @@ sequenceDiagram
 | `integrations/codex/statusline.py` | 저장소 | `codex mcp add`로 등록한다. 저장소 루트의 `./statusline`을 호출한다 |
 | `config.json` | `~/.config/statusline/` | `statusline init`이 기본값을 기록한다 |
 | `credentials.json` | `~/.config/statusline/` | 권한 `0600`이 필요하다 |
-| `zai.json`, `live_session.json`과 refresh marker | user cache dir의 `statusline/` | macOS `~/Library/Caches`, Linux `~/.cache` |
+| `zai.json`, `live_session.json`과 refresh marker | `~/.cache/statusline/` | `$XDG_CACHE_HOME` 우선. macOS도 `~/.cache`라서 `~/.config/statusline/`과 관례가 같다 |
 
 | Container | 누가 실행하나 | 생애 주기 |
 | :--- | :--- | :--- |

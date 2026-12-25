@@ -7,9 +7,9 @@ import (
 	"time"
 )
 
-// ZaiCachePath — os.UserCacheDir 기반 캐시 경로 (Linux: ~/.cache/statusline/zai.json, macOS: ~/Library/Caches/statusline/zai.json)
+// ZaiCachePath — XDG 캐시 경로 ($XDG_CACHE_HOME 우선, 기본 ~/.cache/statusline/zai.json. Windows는 %LocalAppData%)
 func ZaiCachePath() (string, error) {
-	dir, err := os.UserCacheDir()
+	dir, err := cacheDir()
 	if err != nil {
 		return "", err
 	}

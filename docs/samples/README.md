@@ -30,8 +30,7 @@ cat docs/samples/codex.json | ./statusline --cli=codex
 # Test Auto Discriminator
 cat docs/samples/antigravity.json | ./statusline --cli=auto
 
-# Test Z.AI quota (캐시를 실제 경로에 두고 — Linux: ~/.cache, macOS: ~/Library/Caches)
-mkdir -p ~/.cache/statusline && cp docs/samples/zai/zai-cache.json ~/.cache/statusline/zai.json        # Linux
-mkdir -p ~/Library/Caches/statusline && cp docs/samples/zai/zai-cache.json ~/Library/Caches/statusline/zai.json  # macOS
+# Test Z.AI quota (캐시를 실제 경로에 두고 — Linux·macOS: ~/.cache, $XDG_CACHE_HOME 설정 시 그 아래)
+mkdir -p ~/.cache/statusline && cp docs/samples/zai/zai-cache.json ~/.cache/statusline/zai.json
 echo '{"omcLabel":"OMC","model":{"name":"glm-5.3"}}' | ./statusline --cli=claude
 ```
