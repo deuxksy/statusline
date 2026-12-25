@@ -24,6 +24,19 @@ run_windows = [
   "go test ./...",
 ]
 
+[tasks.install]
+description = "빌드 후 ~/.local/bin에 설치 (macOS는 cp 덮어쓰기 시 SIGKILL이라 mv로 교체)"
+depends = ["build"]
+run = '''
+set -e
+mkdir -p "$HOME/.local/bin"
+cp statusline "$HOME/.local/bin/statusline.new"
+mv "$HOME/.local/bin/statusline.new" "$HOME/.local/bin/statusline"
+'''
+run_windows = [
+  "powershell -NoProfile -Command \"New-Item -ItemType Directory -Force -Path (Join-Path $env:USERPROFILE '.local\\bin') | Out-Null; Copy-Item -LiteralPath '.\\statusline.exe' -Destination (Join-Path $env:USERPROFILE '.local\\bin')\"",
+]
+
 [tasks.tray]
 description = "빌드 후 시스템 트레이 위젯 실행 (macOS 메뉴바 / Windows 트레이)"
 run = "go build -o statusline ./cmd/statusline && ./statusline tray"
