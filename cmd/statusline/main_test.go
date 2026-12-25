@@ -9,8 +9,37 @@ import (
 	"testing"
 )
 
+// goCache, goModCache — 실제 go 빌드·모듈 캐시 경로 (suite당 1회 `go env` 조회).
+// HOME·XDG 격리는 go run 자체의 캐시 기본값(HOME/XDG 기반)까지 tmp로 밀어
+// 매번 전체 재컴파일 + read-only 모듈 파일 cleanup 실패를 일으킨다.
+// GOCACHE·GOMODCACHE는 실제 값을 유지해 툴체인 캐시를 공유한다 (읽기·쓰기 모두 공유 안전).
+var goCache, goModCache = func() (string, string) {
+	g, _ := exec.Command("go", "env", "GOCACHE").Output()
+	m, _ := exec.Command("go", "env", "GOMODCACHE").Output()
+	return strings.TrimSpace(string(g)), strings.TrimSpace(string(m))
+}()
+
+// isolatedCmd — `go run .` subprocess가 실제 credentials·캐시·API token을 상속하지 않게 격리한다.
+// HOME·USERPROFILE(config·credentials), XDG_CACHE_HOME·LOCALAPPDATA(cacheDir 해석),
+// token·key류 env를 빈 값으로 덮어 실제 네트워크 호출과 실제 캐시 쓰기를 차단한다.
+// PATH는 유지한다 — `go run` 툴체인과 codex E2E가 실제 실행 경로를 쓴다.
+// (os/exec은 Env에서 중복 키의 마지막 값을 쓰므로 os.Environ() 뒤 append가 이긴다.)
+func isolatedCmd(t *testing.T, args ...string) *exec.Cmd {
+	t.Helper()
+	tmp := t.TempDir()
+	cmd := exec.Command("go", append([]string{"run", "."}, args...)...)
+	cmd.Env = append(os.Environ(),
+		"HOME="+tmp, "USERPROFILE="+tmp,
+		"XDG_CACHE_HOME="+tmp, "LOCALAPPDATA="+tmp,
+		"ANTHROPIC_AUTH_TOKEN=", "ANTHROPIC_BASE_URL=",
+		"ZAI_AUTH_TOKEN=", "ZAI_BASE_URL=",
+		"OPENAI_ADMIN_KEY=",
+		"GOCACHE="+goCache, "GOMODCACHE="+goModCache)
+	return cmd
+}
+
 func TestCLIMainAuto(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "--cli=auto")
+	cmd := isolatedCmd(t, "--cli=auto")
 	cmd.Stdin = strings.NewReader(`{"omcLabel":"OMC","model":{"displayName":"Claude 3.7 Sonnet"}}`)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -22,7 +51,7 @@ func TestCLIMainAuto(t *testing.T) {
 }
 
 func TestCLIMainClaude(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "--cli=claude")
+	cmd := isolatedCmd(t, "--cli=claude")
 	cmd.Stdin = strings.NewReader(`{"model":{"displayName":"Claude 3.7 Sonnet"}}`)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -34,7 +63,7 @@ func TestCLIMainClaude(t *testing.T) {
 }
 
 func TestCLIMainAntigravity(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "--cli=antigravity")
+	cmd := isolatedCmd(t, "--cli=antigravity")
 	cmd.Stdin = strings.NewReader(`{"antigravity":"v1","model":"gemini-2.5-pro"}`)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -46,7 +75,7 @@ func TestCLIMainAntigravity(t *testing.T) {
 }
 
 func TestCLICollectDefaultExitsZero(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "collect")
+	cmd := isolatedCmd(t, "collect")
 	cmd.Stdin = strings.NewReader("")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
@@ -60,7 +89,7 @@ func TestCLICollectDefaultExitsZero(t *testing.T) {
 }
 
 func TestCLICollectUnknownProviderExits2(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "collect", "--provider=foo")
+	cmd := isolatedCmd(t, "collect", "--provider=foo")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
@@ -74,7 +103,7 @@ func TestCLICollectUnknownProviderExits2(t *testing.T) {
 }
 
 func TestCLICollectSpaceFormRejected(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "collect", "--provider", "zai")
+	cmd := isolatedCmd(t, "collect", "--provider", "zai")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	_, err := cmd.Output()
@@ -99,7 +128,7 @@ func requireExit2(t *testing.T, err error, stderr string) {
 }
 
 func TestCLICollectCliFlagWarnsButRuns(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "collect", "--cli=codex")
+	cmd := isolatedCmd(t, "collect", "--cli=codex")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
@@ -115,7 +144,7 @@ func TestCLICollectCliFlagWarnsButRuns(t *testing.T) {
 }
 
 func TestCLIClaudecodeAliasRenders(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "--cli=claudecode")
+	cmd := isolatedCmd(t, "--cli=claudecode")
 	cmd.Stdin = strings.NewReader(`{"omcLabel":"OMC","model":{"displayName":"Claude 3.7 Sonnet"}}`)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -127,7 +156,7 @@ func TestCLIClaudecodeAliasRenders(t *testing.T) {
 }
 
 func TestCLIAgyAliasRenders(t *testing.T) {
-	cmd := exec.Command("go", "run", ".", "--cli=agy")
+	cmd := isolatedCmd(t, "--cli=agy")
 	cmd.Stdin = strings.NewReader(`{"antigravity":"v1","model":"gemini-2.5-pro"}`)
 	out, err := cmd.CombinedOutput()
 	if err != nil {
@@ -143,7 +172,7 @@ func TestCLIMainInit(t *testing.T) {
 	tmpDir := t.TempDir()
 	configPath := filepath.Join(tmpDir, "config.json")
 
-	cmd := exec.Command("go", "run", ".", "--config", configPath, "init")
+	cmd := isolatedCmd(t, "--config", configPath, "init")
 	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("command failed: %v, output: %s", err, string(out))
