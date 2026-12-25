@@ -107,4 +107,4 @@ subcommand가 없으면 렌더 모드로 동작한다. STDIN으로 JSON을 한 �
 | `<user cache dir>/statusline/live_session.json` | `collect` 결과 cache. `tray`가 읽는다 |
 | `<user cache dir>/statusline/live_session.json.refresh` | `tray`의 갱신 marker. 60초 동안 중복 실행을 막는다 |
 
-user cache dir은 `os.UserCacheDir()` 값이다. Linux는 `~/.cache`, macOS는 `~/Library/Caches`이다.
+user cache dir은 Linux·macOS에서 `$XDG_CACHE_HOME`(절대 경로)이고, 없으면 `~/.cache`이다. Windows는 `os.UserCacheDir()` 값(`%LocalAppData%`)이다.

@@ -16,9 +16,9 @@ type LiveSession struct {
 	Zai       *ZaiSnapshot               `json:"zai,omitempty"`
 }
 
-// LiveCachePath — os.UserCacheDir 기반 통합 캐시 경로 (zai.json 대칭)
+// LiveCachePath — XDG 통합 캐시 경로 (zai.json 대칭)
 func LiveCachePath() (string, error) {
-	dir, err := os.UserCacheDir()
+	dir, err := cacheDir()
 	if err != nil {
 		return "", err
 	}
